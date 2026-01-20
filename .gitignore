@@ -2,3 +2,6 @@
 *.map
 *.o
 *.2bpp
+
+!/dist
+!/dist/*
