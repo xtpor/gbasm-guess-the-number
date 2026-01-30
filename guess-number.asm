@@ -36,16 +36,15 @@ CopyTiles:
 	or a, c
 	jp nz, CopyTiles
 
-	; Clear the nintendo logo
-	ld a, 0
-	ld hl, $9904
-REPT 13
+	; clear the first 18 rows on the tilemap
+	ld bc, 18 * 32
+	ld hl, _SCRN0
+:	ld a, 0
 	ld [hli], a
-ENDR
-	ld hl, $9924
-REPT 13
-	ld [hli], a
-ENDR
+	dec bc
+	ld a, b
+	or c
+	jp nz, :-
 
 	ld bc, 2+(7*32)
 	ld de, TitleMessage
@@ -63,11 +62,10 @@ ENDR
 	ld a, %11111100
 	ld [rBGP], a
 
-WaitForButton:
-	call ReadJoypad
+:	call ReadJoypad
 	ld a, [wJoypad]
 	and %00010000 ; check for A
-	jp z, WaitForButton
+	jp z, :-
 
 	; initialize the random answer
 	ld a, [rDIV]
@@ -275,8 +273,12 @@ GameOver:
 	ld de, GuessCorrectMessage
 	call PrintString
 
-	.loop
-		jp .loop
+:	call ReadJoypad
+	ld a, [wJoypad]
+	and %10000000 ; check for A
+	jp z, :-
+
+	jp EntryPoint
 
 ; Input: None
 ; Output: None
